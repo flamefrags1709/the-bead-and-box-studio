@@ -1,73 +1,116 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Bead & Box Studio</title>
+
 <style>
+* { box-sizing:border-box; }
+
 body {
-  margin: 0;
-  font-family: Georgia, serif;
-  background: #fff8f4;
-  color: #50382f;
+  margin:0;
+  font-family:Georgia,serif;
+  background:#fff8f4;
+  color:#50382f;
 }
+
 header {
-  background: #f3ded6;
-  text-align: center;
-  padding: 35px 15px;
+  background:#f1ddd5;
+  text-align:center;
+  padding:35px 15px;
 }
-header h1 { margin: 0; font-size: 32px; }
-header p { letter-spacing: 2px; }
-main { padding: 25px; max-width: 1000px; margin: auto; }
-h2 { text-align: center; }
+
+header h1 { margin:0; font-size:32px; }
+header p { letter-spacing:3px; }
+
+nav {
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  padding:15px;
+  background:white;
+}
+
+nav a { color:#795548; text-decoration:none; }
+
+main { max-width:1050px; margin:auto; padding:25px; }
+h2 { text-align:center; }
+
 #products {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-  gap: 20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:20px;
 }
-.product {
-  background: white;
-  padding: 15px;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 2px 8px #0001;
+
+.product,.panel {
+  background:white;
+  padding:16px;
+  border-radius:12px;
+  box-shadow:0 2px 10px #0001;
 }
+
+.product { text-align:center; }
+
 .product img {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-  border-radius: 8px;
+  width:100%;
+  height:220px;
+  object-fit:cover;
+  border-radius:9px;
 }
-.price { color: #9a654d; font-weight: bold; }
-.editor {
-  background: #f3e4dd;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 35px;
-}
-input, textarea, button {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 11px;
-  margin: 7px 0;
-  border: 1px solid #c9a99b;
-  border-radius: 6px;
-  font: inherit;
-}
+
+.price { color:#9a654d; font-weight:bold; }
+
 button {
-  background: #795548;
-  color: white;
-  cursor: pointer;
+  border:0;
+  border-radius:7px;
+  padding:11px 16px;
+  background:#795548;
+  color:white;
+  cursor:pointer;
+  margin:5px 0;
 }
-.delete { background: #a34b4b; }
+
+input,textarea {
+  display:block;
+  width:100%;
+  padding:12px;
+  margin:9px 0;
+  border:1px solid #d4b9ac;
+  border-radius:7px;
+  font:inherit;
+}
+
+.panel { margin-top:30px; }
+
+.item {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+  border-bottom:1px solid #eee;
+  padding:10px 0;
+}
+
+.payment {
+  background:#f8e9e2;
+  padding:15px;
+  border-radius:10px;
+  margin:15px 0;
+}
+
 footer {
-  text-align: center;
-  padding: 25px;
-  background: #f3ded6;
-  margin-top: 40px;
+  text-align:center;
+  padding:25px;
+  background:#f1ddd5;
+  margin-top:40px;
 }
+
+[hidden] { display:none !important; }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -75,110 +118,301 @@ footer {
   <p>HANDMADE WITH LOVE</p>
 </header>
 
+<nav>
+  <a href="#shop">Shop</a>
+  <a href="#cart">Shopping Cart</a>
+  <a href="#checkout">Checkout</a>
+  <a href="#adminLogin">Admin</a>
+</nav>
+
 <main>
+
+<!-- CUSTOMER SHOP -->
+<section id="shop">
   <h2>Our Bracelet Collection</h2>
   <div id="products"></div>
+</section>
 
-  <section class="editor">
-    <h2>Add a Bracelet</h2>
+<!-- SHOPPING CART -->
+<section id="cart" class="panel">
+  <h2>Your Shopping Cart</h2>
+  <div id="cartItems">Your cart is empty.</div>
+  <h3 id="total">Total: 0 fils</h3>
+</section>
 
-    <input id="name" placeholder="Bracelet name">
+<!-- CHECKOUT -->
+<section id="checkout" class="panel">
+  <h2>Checkout</h2>
 
-    <label>Price in fils (e.g. 200 = 200 fils)</label>
-    <input id="price" type="number" min="1" step="1"
-           placeholder="Enter price in fils">
+  <form id="orderForm">
+    <input id="customerName" placeholder="Full name" required>
+    <input id="phone" type="tel" placeholder="Phone number" required>
+    <textarea id="address" placeholder="Delivery address" required></textarea>
 
-    <input id="photo" type="file" accept="image/*">
+    <div class="payment">
+      <h3>Payment Method</h3>
+      <strong>BenefitPay</strong>
+      <p>Online BenefitPay payments coming soon.</p>
+    </div>
 
-    <textarea id="description"
-              placeholder="Bracelet description"></textarea>
+    <button type="submit">Place Order Request</button>
+  </form>
 
-    <button onclick="addProduct()">Add Bracelet</button>
-  </section>
+  <p id="orderMessage"></p>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin" class="panel">
+  <h2>Admin Login</h2>
+  <input id="adminPassword" type="password"
+         placeholder="Enter admin password">
+  <button onclick="loginAdmin()">Login</button>
+  <p id="loginMessage"></p>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="panel" hidden>
+  <h2>Admin Dashboard</h2>
+  <p>Welcome to your shop management area!</p>
+
+  <h3>Add a Bracelet</h3>
+
+  <input id="productName" placeholder="Bracelet name">
+
+  <label>Price in fils</label>
+  <input id="productPrice" type="number" min="1"
+         step="1" placeholder="Example: 200">
+
+  <textarea id="productDescription"
+            placeholder="Bracelet description"></textarea>
+
+  <input id="productPhoto" type="file" accept="image/*">
+
+  <button onclick="addProduct()">Add Bracelet</button>
+
+  <h3>Your Products</h3>
+  <div id="adminProducts"></div>
+
+  <button onclick="logoutAdmin()">Logout</button>
+</section>
+
 </main>
 
 <footer>
-  The Bead & Box Studio · Made with love
+  The Bead & Box Studio · Handmade with love
 </footer>
 
 <script>
-let products = JSON.parse(localStorage.getItem("bracelets") || "[]");
+
+// DEMO PASSWORD ONLY — NOT SECURE FOR A PUBLIC WEBSITE
+const ADMIN_PASSWORD = "ChangeThisPassword";
+
+let products = JSON.parse(
+  localStorage.getItem("studioProducts") || "[]"
+);
+
+let cart = [];
+
+const money = fils =>
+  fils + " fils (" + (fils / 1000).toFixed(3) + " BD)";
+
+function loginAdmin() {
+  const password =
+    document.getElementById("adminPassword").value;
+
+  if (password === ADMIN_PASSWORD) {
+    document.getElementById("admin").hidden = false;
+    document.getElementById("adminLogin").hidden = true;
+    displayAdminProducts();
+  } else {
+    document.getElementById("loginMessage").textContent =
+      "Incorrect password.";
+  }
+}
+
+function logoutAdmin() {
+  document.getElementById("admin").hidden = true;
+  document.getElementById("adminLogin").hidden = false;
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("loginMessage").textContent = "";
+}
+
+function saveProducts() {
+  localStorage.setItem(
+    "studioProducts",
+    JSON.stringify(products)
+  );
+  displayProducts();
+  displayAdminProducts();
+}
 
 function displayProducts() {
-  const container = document.getElementById("products");
-  container.innerHTML = "";
+  const area = document.getElementById("products");
+  area.innerHTML = "";
 
-  products.forEach((product, index) => {
+  products.forEach((p,index) => {
     const card = document.createElement("div");
     card.className = "product";
 
     const img = document.createElement("img");
-    img.src = product.photo;
-    img.alt = product.name;
+    img.src = p.photo;
+    img.alt = p.name;
 
-    const title = document.createElement("h3");
-    title.textContent = product.name;
+    const name = document.createElement("h3");
+    name.textContent = p.name;
 
     const description = document.createElement("p");
-    description.textContent = product.description;
+    description.textContent = p.description;
 
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent =
-      product.price + " fils (" +
-      (product.price / 1000).toFixed(3) + " BD)";
+    price.textContent = money(p.price);
 
-    const remove = document.createElement("button");
-    remove.className = "delete";
-    remove.textContent = "Delete";
-    remove.onclick = () => {
-      products.splice(index, 1);
-      saveProducts();
-    };
+    const add = document.createElement("button");
+    add.textContent = "Add to Cart";
+    add.onclick = () => addToCart(index);
 
-    card.append(img, title, description, price, remove);
-    container.appendChild(card);
+    card.append(img,name,description,price,add);
+    area.appendChild(card);
   });
-}
 
-function saveProducts() {
-  localStorage.setItem("bracelets", JSON.stringify(products));
-  displayProducts();
+  if (!products.length) {
+    area.textContent =
+      "New bracelets will appear here soon!";
+  }
 }
 
 function addProduct() {
-  const name = document.getElementById("name").value.trim();
-  const price = Number(document.getElementById("price").value);
-  const description = document.getElementById("description").value.trim();
-  const file = document.getElementById("photo").files[0];
+  const name =
+    document.getElementById("productName").value.trim();
 
-  if (!name || !Number.isInteger(price) || price <= 0 || !file) {
-    alert("Please enter a name, a whole-number price in fils, and a photo.");
+  const price =
+    Number(document.getElementById("productPrice").value);
+
+  const description =
+    document.getElementById("productDescription").value.trim();
+
+  const file =
+    document.getElementById("productPhoto").files[0];
+
+  if (!name || !Number.isSafeInteger(price) ||
+      price <= 0 || !file) {
+    alert("Enter a name, whole-number price in fils, and photo.");
+    return;
+  }
+
+  if (!file.type.startsWith("image/") ||
+      file.size > 2 * 1024 * 1024) {
+    alert("Choose an image smaller than 2 MB.");
     return;
   }
 
   const reader = new FileReader();
 
-  reader.onload = function(event) {
+  reader.onload = event => {
     products.push({
       name,
       price,
       description,
-      photo: event.target.result
+      photo:event.target.result
     });
 
     saveProducts();
 
-    document.getElementById("name").value = "";
-    document.getElementById("price").value = "";
-    document.getElementById("description").value = "";
-    document.getElementById("photo").value = "";
+    document.getElementById("productName").value = "";
+    document.getElementById("productPrice").value = "";
+    document.getElementById("productDescription").value = "";
+    document.getElementById("productPhoto").value = "";
   };
 
   reader.readAsDataURL(file);
 }
 
+function displayAdminProducts() {
+  const area = document.getElementById("adminProducts");
+  area.innerHTML = "";
+
+  products.forEach((p,index) => {
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const label = document.createElement("span");
+    label.textContent = p.name + " — " + money(p.price);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.onclick = () => {
+      products.splice(index,1);
+      cart = cart.filter(i => i !== index)
+        .map(i => i > index ? i - 1 : i);
+      saveProducts();
+      displayCart();
+    };
+
+    item.append(label,remove);
+    area.appendChild(item);
+  });
+}
+
+function addToCart(index) {
+  cart.push(index);
+  displayCart();
+}
+
+function removeFromCart(position) {
+  cart.splice(position,1);
+  displayCart();
+}
+
+function displayCart() {
+  const area = document.getElementById("cartItems");
+  area.innerHTML = "";
+
+  if (!cart.length) {
+    area.textContent = "Your cart is empty.";
+  }
+
+  cart.forEach((index,position) => {
+    const p = products[index];
+    if (!p) return;
+
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const label = document.createElement("span");
+    label.textContent = p.name + " — " + money(p.price);
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => removeFromCart(position);
+
+    item.append(label,remove);
+    area.appendChild(item);
+  });
+
+  const sum = cart.reduce((total,index) =>
+    total + (products[index]?.price || 0),0);
+
+  document.getElementById("total").textContent =
+    "Total: " + money(sum);
+}
+
+document.getElementById("orderForm")
+.addEventListener("submit",event => {
+  event.preventDefault();
+
+  if (!cart.length) {
+    alert("Please add a bracelet first.");
+    return;
+  }
+
+  document.getElementById("orderMessage").textContent =
+    "Online checkout is not connected yet. BenefitPay merchant setup and secure order storage are required before accepting real orders.";
+});
+
 displayProducts();
+displayCart();
+
 </script>
 
 </body>
