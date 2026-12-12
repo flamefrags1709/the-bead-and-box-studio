@@ -1,165 +1,185 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Bead & Box Studio</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#fff9f6;color:#674b46;
-font-family:Arial,sans-serif}
-header{background:#f3e2dc;padding:22px;text-align:center}
-header h1{font-family:Georgia,serif}
-nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap}
-nav a{color:#674b46;text-decoration:none;font-weight:bold}
-.hero{text-align:center;padding:65px 15px;background:#f8ebe5}
-.hero h2{font:42px Georgia}
-button,.btn{background:#805b53;color:white;border:0;
-padding:12px 20px;border-radius:25px;cursor:pointer}
-section{padding:35px 6%;text-align:center}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px}
-.card{background:white;padding:13px;border-radius:15px;box-shadow:0 3px 12px #0001}
-.card img{width:100%;height:190px;object-fit:cover;border-radius:10px}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #dfc9c1;border-radius:8px}
-.admin{background:#f3e2dc;border-radius:15px;max-width:500px;margin:auto;padding:20px}
-footer{background:#674b46;color:white;text-align:center;padding:30px}
-.hidden{display:none}
-.actions{display:flex;gap:8px;justify-content:center;margin-top:10px}
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: #fff8f4;
+  color: #50382f;
+}
+header {
+  background: #f3ded6;
+  text-align: center;
+  padding: 35px 15px;
+}
+header h1 { margin: 0; font-size: 32px; }
+header p { letter-spacing: 2px; }
+main { padding: 25px; max-width: 1000px; margin: auto; }
+h2 { text-align: center; }
+#products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 20px;
+}
+.product {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px #0001;
+}
+.product img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.price { color: #9a654d; font-weight: bold; }
+.editor {
+  background: #f3e4dd;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 35px;
+}
+input, textarea, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 11px;
+  margin: 7px 0;
+  border: 1px solid #c9a99b;
+  border-radius: 6px;
+  font: inherit;
+}
+button {
+  background: #795548;
+  color: white;
+  cursor: pointer;
+}
+.delete { background: #a34b4b; }
+footer {
+  text-align: center;
+  padding: 25px;
+  background: #f3ded6;
+  margin-top: 40px;
+}
 </style>
 </head>
 <body>
 
 <header>
-<h1>The Bead & Box Studio ♡</h1>
-<nav>
-<a href="#home">Home</a>
-<a href="#shop">Shop</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
-</nav>
+  <h1>The Bead & Box Studio</h1>
+  <p>HANDMADE WITH LOVE</p>
 </header>
 
-<div class="hero" id="home">
-<h2>Little Beads,<br>Big Personality.</h2>
-<p>Handmade bracelets, made with love!</p>
-<a class="btn" href="#shop">Shop Collection</a>
-</div>
+<main>
+  <h2>Our Bracelet Collection</h2>
+  <div id="products"></div>
 
-<section id="shop">
-<h2>Our Bracelet Collection ♡</h2>
-<div class="products" id="products"></div>
-</section>
+  <section class="editor">
+    <h2>Add a Bracelet</h2>
 
-<section id="about">
-<h2>About Our Studio</h2>
-<p>Beautiful handmade bracelets and special little gifts, created with love.</p>
-</section>
+    <input id="name" placeholder="Bracelet name">
 
-<section>
-<h2>Studio Admin ♡</h2>
-<div class="admin">
-<p>Add your bracelets and their prices here.</p>
-<input id="productName" placeholder="Bracelet name">
-<input id="productPrice" type="number" step="0.001" placeholder="Price in BD">
-<label>Choose bracelet picture:</label>
-<input id="productImage" type="file" accept="image/*">
-<button onclick="addProduct()">Add Bracelet +</button>
-<p id="message"></p>
-</div>
-</section>
+    <label>Price in fils (e.g. 200 = 200 fils)</label>
+    <input id="price" type="number" min="1" step="1"
+           placeholder="Enter price in fils">
 
-<footer id="contact">
-<h2>Let's Stay Connected ♡</h2>
-<p>Instagram: @yourusername</p>
-<p>Thank you for supporting our little studio!</p>
+    <input id="photo" type="file" accept="image/*">
+
+    <textarea id="description"
+              placeholder="Bracelet description"></textarea>
+
+    <button onclick="addProduct()">Add Bracelet</button>
+  </section>
+</main>
+
+<footer>
+  The Bead & Box Studio · Made with love
 </footer>
 
 <script>
 let products = JSON.parse(localStorage.getItem("bracelets") || "[]");
 
-function save(){
- localStorage.setItem("bracelets",JSON.stringify(products));
- displayProducts();
-}
+function displayProducts() {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
 
-function addProduct(){
- const name=document.getElementById("productName").value.trim();
- const price=document.getElementById("productPrice").value;
- const file=document.getElementById("productImage").files[0];
+  products.forEach((product, index) => {
+    const card = document.createElement("div");
+    card.className = "product";
 
- if(!name || !price || !file){
-  document.getElementById("message").textContent="Please enter a name, price and picture.";
-  return;
- }
+    const img = document.createElement("img");
+    img.src = product.photo;
+    img.alt = product.name;
 
- const reader=new FileReader();
- reader.onload=function(){
-  products.push({
-   name:name,
-   price:Number(price).toFixed(3),
-   image:reader.result
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const description = document.createElement("p");
+    description.textContent = product.description;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent =
+      product.price + " fils (" +
+      (product.price / 1000).toFixed(3) + " BD)";
+
+    const remove = document.createElement("button");
+    remove.className = "delete";
+    remove.textContent = "Delete";
+    remove.onclick = () => {
+      products.splice(index, 1);
+      saveProducts();
+    };
+
+    card.append(img, title, description, price, remove);
+    container.appendChild(card);
   });
-  save();
-  document.getElementById("productName").value="";
-  document.getElementById("productPrice").value="";
-  document.getElementById("productImage").value="";
-  document.getElementById("message").textContent="Bracelet added!";
- };
- reader.readAsDataURL(file);
 }
 
-function displayProducts(){
- const area=document.getElementById("products");
- area.innerHTML="";
- products.forEach((p,i)=>{
-  const card=document.createElement("div");
-  card.className="card";
+function saveProducts() {
+  localStorage.setItem("bracelets", JSON.stringify(products));
+  displayProducts();
+}
 
-  const img=document.createElement("img");
-  img.src=p.image;
-  img.alt=p.name;
+function addProduct() {
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const description = document.getElementById("description").value.trim();
+  const file = document.getElementById("photo").files[0];
 
-  const title=document.createElement("h3");
-  title.textContent=p.name;
-
-  const price=document.createElement("p");
-  price.textContent="BD "+p.price;
-
-  const edit=document.createElement("button");
-  edit.textContent="Edit";
-  edit.onclick=()=>{
-   const newName=prompt("Bracelet name:",p.name);
-   if(newName===null)return;
-   const newPrice=prompt("Price in BD:",p.price);
-   if(newPrice===null)return;
-   if(!newName.trim() || !Number.isFinite(Number(newPrice)) || Number(newPrice)<=0){
-    alert("Enter a valid name and price.");
+  if (!name || !Number.isInteger(price) || price <= 0 || !file) {
+    alert("Please enter a name, a whole-number price in fils, and a photo.");
     return;
-   }
-   products[i].name=newName.trim();
-   products[i].price=Number(newPrice).toFixed(3);
-   save();
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    products.push({
+      name,
+      price,
+      description,
+      photo: event.target.result
+    });
+
+    saveProducts();
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("photo").value = "";
   };
 
-  const del=document.createElement("button");
-  del.textContent="Delete";
-  del.onclick=()=>{
-   if(confirm("Delete this bracelet?")){
-    products.splice(i,1);
-    save();
-   }
-  };
-
-  const actions=document.createElement("div");
-  actions.className="actions";
-  actions.append(edit,del);
-  card.append(img,title,price,actions);
-  area.append(card);
- });
+  reader.readAsDataURL(file);
 }
 
 displayProducts();
 </script>
+
 </body>
 </html>
