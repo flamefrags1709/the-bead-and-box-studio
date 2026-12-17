@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Admin | The Bead & Box Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Georgia,serif;background:#fff8f4;color:#50382f;margin:0;padding:25px}
+main{max-width:850px;margin:auto}
+h1{text-align:center}
+.panel{background:white;padding:20px;margin:18px 0;border-radius:12px;box-shadow:0 2px 10px #0001}
+input,textarea{box-sizing:border-box;width:100%;padding:12px;margin:8px 0;border:1px solid #d4b9ac;border-radius:7px;font:inherit}
+button{background:#795548;color:white;border:0;border-radius:7px;padding:11px 16px;margin:5px;cursor:pointer}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+img{max-width:100px;max-height:100px;object-fit:cover}
+.muted{color:#80695f}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>The Bead & Box Studio</h1>
+<p style="text-align:center">PRIVATE ADMIN DASHBOARD</p>
 
+<section class="panel" id="login">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Admin password">
+<button id="loginBtn">Login</button>
+<p id="loginMessage" class="muted"></p>
+</section>
+
+<div id="dashboard" hidden>
+<section class="panel">
+<h2>Welcome to your dashboard!</h2>
+<button id="logoutBtn">Logout</button>
+</section>
+
+<section class="panel">
+<h2>Add a Bracelet</h2>
+<input id="name" placeholder="Bracelet name">
+<textarea id="description" placeholder="Description"></textarea>
+<label>Price in fils (example: 500)</label>
+<input id="price" type="number" min="1" step="1" placeholder="500">
+<label>Bracelet photo</label>
+<input id="photo" type="file" accept="image/*">
+<button id="addBtn">Add Bracelet</button>
+<p id="productMessage"></p>
+</section>
+
+<section class="panel">
+<h2>Your Bracelets</h2>
+<div id="products">Loading...</div>
+</section>
+
+<section class="panel">
+<h2>Customer Orders</h2>
+<div id="orders">Loading...</div>
+</section>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://ountgrpberxxoypfpsvs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_W7WROljx3hdJl148EnQlhg__9BAlt1f";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $ = id => document.getElementById(id);
+const money = fils => `${fils} fils (${(fils/1000).toFixed(3)} BD)`;
+
+async function checkLogin(){
+  const {data:{session}} = await db.auth.getSession();
+  if(session){
+    const {data:admin,error} = await db.rpc("is_admin");
+    if(!error && admin === true){
+      $("login").hidden = true;
+      $("dashboard").hidden = false;
+      loadProducts();
+      loadOrders();
+      return;
+    }
+  }
+  $("login").hidden = false;
+  $("dashboard").hidden = true;
+}
+
+$("loginBtn").onclick = async () => {
+  $("loginMessage").textContent = "Checking...";
+  const {error} = await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+  if(error){
+    $("loginMessage").textContent = "Login failed. Check your details.";
+    return;
+  }
+  await checkLogin();
+  if($("dashboard").hidden){
+    $("loginMessage").textContent = "This account does not have admin permission.";
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  await db.auth.signOut();
+  location.reload();
+};
+
+async function loadProducts(){
+  const {data,error} = await db.from("products")
+    .select("id,name,description,price_fils,image_url")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("products").textContent = "Could not load bracelets: " + error.message;
+    return;
+  }
+
+  $("products").replaceChildren();
+
+  if(!data.length){
+    $("products").textContent = "No bracelets added yet.";
+    return;
+  }
+
+  data.forEach(p=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    const title=document.createElement("strong");
+    title.textContent=p.name;
+
+    const price=document.createElement("p");
+    price.textContent=money(p.price_fils);
+
+    item.append(title,price);
+
+    if(p.image_url){
+      const img=document.createElement("img");
+      img.src=p.image_url;
+      img.alt=p.name;
+      item.append(img);
+    }
+
+    const del=document.createElement("button");
+    del.textContent="Delete bracelet";
+    del.onclick=()=>deleteProduct(p.id);
+
+    item.append(del);
+    $("products").append(item);
+  });
+}
+
+$("addBtn").onclick = async () => {
+  const name=$("name").value.trim();
+  const description=$("description").value.trim();
+  const price=Number($("price").value);
+  const file=$("photo").files[0];
+
+  if(!name || !Number.isSafeInteger(price) || price<1){
+    $("productMessage").textContent="Enter a name and a valid price in fils.";
+    return;
+  }
+
+  if(file && (!file.type.startsWith("image/") || file.size>2*1024*1024)){
+    $("productMessage").textContent="Choose an image under 2 MB.";
+    return;
+  }
+
+  $("addBtn").disabled=true;
+  $("productMessage").textContent="Adding bracelet...";
+
+  try{
+    let image_url=null;
+
+    if(file){
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path=crypto.randomUUID()+"-"+safeName;
+
+      const {error:uploadError}=await db.storage
+        .from("product-images").upload(path,file);
+
+      if(uploadError) throw uploadError;
+
+      const {data:urlData}=db.storage
+        .from("product-images").getPublicUrl(path);
+
+      image_url=urlData.publicUrl;
+    }
+
+    const {error}=await db.from("products").insert({
+      name,description,price_fils:price,image_url
+    });
+
+    if(error) throw error;
+
+    $("name").value="";
+    $("description").value="";
+    $("price").value="";
+    $("photo").value="";
+    $("productMessage").textContent="Bracelet added!";
+    await loadProducts();
+  }catch(error){
+    $("productMessage").textContent="Could not add bracelet: "+error.message;
+  }finally{
+    $("addBtn").disabled=false;
+  }
+};
+
+async function deleteProduct(id){
+  if(!confirm("Delete this bracelet?")) return;
+
+  const {error}=await db.from("products").delete().eq("id",id);
+
+  if(error){
+    alert("Could not delete: "+error.message);
+    return;
+  }
+  loadProducts();
+}
+
+async function loadOrders(){
+  const {data,error}=await db.from("orders")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("orders").textContent="Could not load orders: "+error.message;
+    return;
+  }
+
+  $("orders").replaceChildren();
+
+  if(!data.length){
+    $("orders").textContent="No orders yet.";
+    return;
+  }
+
+  data.forEach(order=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    const heading=document.createElement("strong");
+    heading.textContent="Order · "+new Date(order.created_at).toLocaleString();
+
+    const details=document.createElement("pre");
+    details.style.whiteSpace="pre-wrap";
+    details.textContent=JSON.stringify(order,null,2);
+
+    item.append(heading,details);
+    $("orders").append(item);
+  });
+}
+
+checkLogin();
+</script>
+</body>
+</html>
